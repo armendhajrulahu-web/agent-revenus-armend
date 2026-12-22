@@ -1,27 +1,25 @@
 from datetime import date
 from pathlib import Path
 
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
+
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 
-from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill
-
 
 # ==========================================
-# AGENT REVENUS AUTOMATIQUE
-# ARMEND HAJRULLAHU
-# VERSION 7.0
+# AGENT REVENUS - ARMEND HAJRULLAHU
+# GENERATION AUTOMATIQUE DE PRODUITS
 # ==========================================
-
 
 THEMES = [
     (
         "Controle documentaire transport",
         [
-            "Verifier documents de mission",
-            "Verifier adresses et references",
-            "Controler informations chauffeur",
+            "Verifier les documents de mission",
+            "Verifier les adresses et references",
+            "Controler les informations chauffeur",
             "Classer les justificatifs",
             "Signaler les pieces manquantes"
         ]
@@ -29,9 +27,9 @@ THEMES = [
     (
         "Prise de poste disponent",
         [
-            "Consulter les missions",
-            "Verifier horaires et contraintes",
-            "Verifier les vehicules",
+            "Consulter les missions du jour",
+            "Verifier les horaires et contraintes",
+            "Verifier les vehicules disponibles",
             "Identifier les urgences",
             "Informer les interlocuteurs"
         ]
@@ -39,7 +37,7 @@ THEMES = [
     (
         "Suivi des livraisons",
         [
-            "Saisir la reference",
+            "Saisir la reference de commande",
             "Noter les horaires prevus",
             "Relever les horaires reels",
             "Documenter les ecarts",
@@ -49,126 +47,129 @@ THEMES = [
     (
         "Passation entre equipes",
         [
-            "Lister les missions",
-            "Noter les incidents",
-            "Identifier les echeances",
+            "Lister les missions en cours",
+            "Noter les incidents ouverts",
+            "Identifier les prochaines echeances",
             "Preciser les contacts",
-            "Confirmer les actions"
+            "Confirmer les actions restantes"
         ]
     )
 ]
 
 
-def main():
+# ==========================================
+# GENERATION EXCEL
+# ==========================================
 
-    today = date.today()
+def creer_excel(dossier, nom, titre, etapes, jour):
 
-    # Selection du produit
-    index = today.toordinal() % len(THEMES)
+    fichier = dossier / (nom + ".xlsx")
 
-    title, steps = THEMES[index]
+    classeur = Workbook()
+    feuille = classeur.active
+    feuille.title = "Checklist"
 
-    # Dossier de sortie
-    output = Path("sorties")
-    output.mkdir(parents=True, exist_ok=True)
+    feuille.append([titre])
+    feuille.append(["BROUILLON A VERIFIER AVANT VENTE"])
+    feuille.append(["Date", jour])
+    feuille.append([])
 
-    stem = "produit_" + today.isoformat()
-
-    # ======================================
-    # GENERATION EXCEL
-    # ======================================
-
-    workbook = Workbook()
-
-    sheet = workbook.active
-    sheet.title = "Checklist"
-
-    sheet.append([title])
-    sheet.append(["BROUILLON A VERIFIER AVANT VENTE"])
-    sheet.append(["Date", today.isoformat()])
-    sheet.append([])
-
-    sheet.append([
-        "No",
+    feuille.append([
+        "Numero",
         "Point de controle",
-        "Effectue (oui/non)",
+        "Effectue",
         "Observations"
     ])
 
-    for number, step in enumerate(steps, 1):
-
-        sheet.append([
-            number,
-            step,
+    for numero, etape in enumerate(etapes, start=1):
+        feuille.append([
+            numero,
+            etape,
             "",
             ""
         ])
 
-    # Dimensions des colonnes
-    sheet.column_dimensions["A"].width = 8
-    sheet.column_dimensions["B"].width = 48
-    sheet.column_dimensions["C"].width = 24
-    sheet.column_dimensions["D"].width = 42
+    largeurs = {
+        "A": 12,
+        "B": 50,
+        "C": 18,
+        "D": 45
+    }
 
-    # Figer les en-tetes
-    sheet.freeze_panes = "B6"
+    for colonne, largeur in largeurs.items():
+        feuille.column_dimensions[colonne].width = largeur
 
-    # Filtres
-    sheet.auto_filter.ref = f"A5:D{5 + len(steps)}"
+    feuille.freeze_panes = "B6"
 
-    # ======================================
-    # MISE EN FORME EXCEL
-    # ======================================
+    derniere_ligne = 5 + len(etapes)
 
-    # CORRECTION DE LA BOUCLE
-    for cell in sheetcell.fill = PatternFill(
+    feuille.auto_filter.ref = (
+        f"A5:D{derniere_ligne}"
+    )
+
+    # CORRECTION DEFINITIVE DE LA BOUCLE
+    # Chaque cellule de la ligne 5 est formatee.
+
+    for cellule in feuillecellule.fill = PatternFill(
             fill_type="solid",
             fgColor="17365D"
         )
 
-        cell.font = Font(
+        cellule.font = Font(
             color="FFFFFF",
             bold=True
         )
 
-    # Titre
-    sheet["A1"].font = Font(
+        cellule.alignment = Alignment(
+            horizontal="center",
+            vertical="center"
+        )
+
+    feuille["A1"].font = Font(
         size=16,
         bold=True,
         color="17365D"
     )
 
-    # Avertissement
-    sheet["A2"].font = Font(
+    feuille["A2"].font = Font(
         bold=True,
         color="B91C1C"
     )
 
-    # Enregistrement Excel
-    excel_file = output / (stem + ".xlsx")
+    for ligne in feuille.iter_rows(min_row=6):
+        for cellule in ligne:
+            cellule.alignment = Alignment(
+                vertical="center",
+                wrap_text=True
+            )
 
-    workbook.save(excel_file)
+    classeur.save(fichier)
 
-    # ======================================
-    # GENERATION PDF
-    # ======================================
+    return fichier
 
-    pdf_file = output / (stem + ".pdf")
+
+# ==========================================
+# GENERATION PDF
+# ==========================================
+
+def creer_pdf(dossier, nom, titre, etapes, jour):
+
+    fichier = dossier / (nom + ".pdf")
 
     pdf = canvas.Canvas(
-        str(pdf_file),
+        str(fichier),
         pagesize=A4
     )
 
-    width, height = A4
+    largeur, hauteur = A4
 
     # Bandeau bleu
     pdf.setFillColorRGB(0.09, 0.21, 0.36)
 
     pdf.rect(
         0,
-        height - 100,
-        width,
+        hauteur - 100,
+        largeur,
         100,
         stroke=0,
         fill=1
@@ -180,17 +181,16 @@ def main():
 
     pdf.drawString(
         40,
-        height - 55,
+        hauteur - 55,
         "CHECKLIST TRANSPORT"
     )
 
-    # Sous-titre
     pdf.setFont("Helvetica", 11)
 
     pdf.drawString(
         40,
-        height - 76,
-        title
+        hauteur - 76,
+        titre
     )
 
     # Avertissement
@@ -199,7 +199,7 @@ def main():
 
     pdf.drawString(
         40,
-        height - 130,
+        hauteur - 130,
         "BROUILLON A VERIFIER AVANT VENTE"
     )
 
@@ -209,19 +209,15 @@ def main():
 
     pdf.drawString(
         40,
-        height - 152,
-        "Date : " + today.isoformat()
+        hauteur - 152,
+        "Date : " + jour
     )
 
-    # ======================================
-    # POINTS DE CONTROLE PDF
-    # ======================================
+    # Checklist
+    for numero, etape in enumerate(etapes, start=1):
 
-    for number, step in enumerate(steps, 1):
+        y = hauteur - 190 - (numero - 1) * 70
 
-        y = height - 190 - (number - 1) * 70
-
-        # Case a cocher
         pdf.rect(
             40,
             y - 7,
@@ -229,20 +225,18 @@ def main():
             13
         )
 
-        # Texte
         pdf.setFont("Helvetica", 11)
 
         pdf.drawString(
             65,
             y - 4,
-            f"{number}. {step}"
+            f"{numero}. {etape}"
         )
 
-        # Ligne de separation
         pdf.line(
             65,
             y - 30,
-            width - 40,
+            largeur - 40,
             y - 30
         )
 
@@ -255,48 +249,108 @@ def main():
         "Modele generique : adapter aux procedures applicables."
     )
 
-    # Enregistrement PDF
     pdf.save()
 
-    # ======================================
-    # FICHE COMMERCIALE
-    # ======================================
+    return fichier
 
-    fiche_file = output / (stem + "_fiche.txt")
 
-    description = (
-        f"Titre propose : {title}\n"
-        "Public : transport et logistique\n"
+# ==========================================
+# FICHE COMMERCIALE
+# ==========================================
+
+def creer_fiche(dossier, nom, titre):
+
+    fichier = dossier / (nom + "_fiche.txt")
+
+    texte = (
+        f"Titre propose : {titre}\n"
+        "Public : professionnels du transport "
+        "et de la logistique\n"
         "Formats : PDF et Excel\n"
-        "Description : checklist de suivi quotidien "
-        "avec espaces pour observations.\n"
+        "Description : checklist professionnelle "
+        "avec points de controle et observations.\n"
         "Statut : BROUILLON A VERIFIER AVANT VENTE\n"
     )
 
-    fiche_file.write_text(
-        description,
+    fichier.write_text(
+        texte,
         encoding="utf-8"
     )
 
-    # ======================================
-    # RAPPORT
-    # ======================================
+    return fichier
+
+
+# ==========================================
+# PROGRAMME PRINCIPAL
+# ==========================================
+
+def main():
+
+    aujourd_hui = date.today()
+
+    jour = aujourd_hui.isoformat()
+
+    # Choix automatique du theme
+    index = aujourd_hui.toordinal() % len(THEMES)
+
+    titre, etapes = THEMES[index]
+
+    # Dossier de sortie
+    dossier = Path("sorties")
+
+    dossier.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    nom = "produit_" + jour
 
     print("================================")
     print("AGENT REVENUS AUTOMATIQUE")
     print("================================")
 
-    print("Date :", today.isoformat())
-    print("Produit :", title)
+    print("Date :", jour)
+    print("Produit :", titre)
 
-    print("PDF :", pdf_file)
-    print("Excel :", excel_file)
-    print("Fiche :", fiche_file)
+    # Creation Excel
+    excel = creer_excel(
+        dossier,
+        nom,
+        titre,
+        etapes,
+        jour
+    )
+
+    print("Excel cree :", excel)
+
+    # Creation PDF
+    pdf = creer_pdf(
+        dossier,
+        nom,
+        titre,
+        etapes,
+        jour
+    )
+
+    print("PDF cree :", pdf)
+
+    # Creation fiche commerciale
+    fiche = creer_fiche(
+        dossier,
+        nom,
+        titre
+    )
+
+    print("Fiche creee :", fiche)
 
     print("================================")
-    print("AGENT TERMINE AVEC SUCCES")
+    print("GENERATION TERMINEE AVEC SUCCES")
     print("================================")
 
+
+# ==========================================
+# DEMARRAGE
+# ==========================================
 
 if __name__ == "__main__":
     main()
