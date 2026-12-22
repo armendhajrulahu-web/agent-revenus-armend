@@ -10,14 +10,12 @@ from openpyxl.styles import Font, PatternFill
 
 # ==========================================
 # AGENT REVENUS AUTOMATIQUE
-# Armend Hajrullahu
-# Version verifiee
+# ARMEND HAJRULLAHU
+# VERSION 5.0
 # ==========================================
 
 
-# ==========================================
-# THEMES DES PRODUITS NUMERIQUES
-# ==========================================
+# PRODUITS NUMERIQUES
 
 THEMES = [
     (
@@ -72,12 +70,12 @@ def main():
     # Date du jour
     today = date.today()
 
-    # Selection automatique du produit
+    # Choisir automatiquement un produit
     index = today.toordinal() % len(THEMES)
 
     title, steps = THEMES[index]
 
-    # Dossier des documents generes
+    # Creer le dossier de sortie
     output = Path("sorties")
 
     output.mkdir(
@@ -131,18 +129,12 @@ def main():
         ])
 
     # Largeur des colonnes
-    widths = {
-        "A": 8,
-        "B": 48,
-        "C": 24,
-        "D": 42
-    }
+    sheet.column_dimensions["A"].width = 8
+    sheet.column_dimensions["B"].width = 48
+    sheet.column_dimensions["C"].width = 24
+    sheet.column_dimensions["D"].width = 42
 
-    for column, width in widths.items():
-
-        sheet.column_dimensions[column].width = width
-
-    # Bloquer les en-tetes
+    # Figer les en-tetes
     sheet.freeze_panes = "B6"
 
     # Activer les filtres
@@ -154,7 +146,6 @@ def main():
     # MISE EN FORME EXCEL
     # ======================================
 
-    # Colorer les en-tetes
     for cell in sheetcell.fill = PatternFill(
             fill_type="solid",
             fgColor="17365D"
@@ -218,11 +209,7 @@ def main():
     )
 
     # Titre blanc
-    pdf.setFillColorRGB(
-        1,
-        1,
-        1
-    )
+    pdf.setFillColorRGB(1, 1, 1)
 
     pdf.setFont(
         "Helvetica-Bold",
@@ -247,10 +234,7 @@ def main():
         title
     )
 
-    # ======================================
-    # AVERTISSEMENT PDF
-    # ======================================
-
+    # Avertissement
     pdf.setFillColorRGB(
         0.7,
         0.1,
@@ -269,11 +253,7 @@ def main():
     )
 
     # Date
-    pdf.setFillColorRGB(
-        0,
-        0,
-        0
-    )
+    pdf.setFillColorRGB(0, 0, 0)
 
     pdf.setFont(
         "Helvetica",
@@ -305,7 +285,7 @@ def main():
             13
         )
 
-        # Texte du controle
+        # Texte
         pdf.setFont(
             "Helvetica",
             11
@@ -327,7 +307,7 @@ def main():
 
 
     # ======================================
-    # PIED DE PAGE PDF
+    # PIED DE PAGE
     # ======================================
 
     pdf.setFont(
@@ -341,12 +321,12 @@ def main():
         "Modele generique : adapter aux procedures applicables."
     )
 
-    # Enregistrer le PDF
+    # Enregistrer PDF
     pdf.save()
 
 
     # ======================================
-    # CREATION DE LA FICHE COMMERCIALE
+    # FICHE COMMERCIALE
     # ======================================
 
     fiche_file = output / (
@@ -373,32 +353,24 @@ def main():
     # ======================================
 
     print("================================")
-
     print("AGENT REVENUS AUTOMATIQUE")
-
     print("================================")
 
     print("Date :", today.isoformat())
-
     print("Produit :", title)
 
     print("PDF :", pdf_file)
-
     print("Excel :", excel_file)
-
     print("Fiche :", fiche_file)
 
     print("================================")
-
     print("AGENT TERMINE AVEC SUCCES")
-
     print("================================")
 
 
 # ==========================================
-# DEMARRAGE DU PROGRAMME
+# DEMARRAGE AUTOMATIQUE
 # ==========================================
 
 if __name__ == "__main__":
-
     main()
