@@ -11,14 +11,11 @@ from openpyxl.styles import Font, PatternFill
 # ==========================================
 # AGENT REVENUS AUTOMATIQUE
 # Armend Hajrullahu
-# Version 2.0
+# Version 2.1 - Corrigee
 # ==========================================
 
 
-# PRODUITS NUMERIQUES
-
 THEMES = [
-
     (
         "Controle documentaire transport",
         [
@@ -29,7 +26,6 @@ THEMES = [
             "Signaler les pieces manquantes"
         ]
     ),
-
     (
         "Prise de poste disponent",
         [
@@ -40,7 +36,6 @@ THEMES = [
             "Informer les interlocuteurs"
         ]
     ),
-
     (
         "Suivi des livraisons",
         [
@@ -51,48 +46,6 @@ THEMES = [
             "Confirmer la cloture"
         ]
     ),
-
     (
         "Passation entre equipes",
-        [
-            "Lister les missions",
-            "Noter les incidents",
-            "Identifier les echeances",
-            "Preciser les contacts",
-            "Confirmer les actions"
-        ]
-    )
-
-]
-
-
-# ==========================================
-# GENERATION AUTOMATIQUE
-# ==========================================
-
-def main():
-
-    day = date.today()
-
-    # Choisir un produit selon la date
-    title, steps = THEMES[
-        day.toordinal() % len(THEMES)
-    ]
-
-    # Creer le dossier de sortie
-    out = Path("sorties")
-
-    out.mkdir(exist_ok=True)
-
-    stem = "produit_" + day.isoformat()
-
-
-    # ======================================
-    # GENERATION EXCEL
-    # ======================================
-
-    wb = Workbook()
-
-    ws = wb.active
-
-   
+       
