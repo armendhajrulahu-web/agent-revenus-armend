@@ -9,9 +9,11 @@ from reportlab.lib.pagesizes import A4
 
 
 # ==========================================
-# AGENT REVENUS - ARMEND HAJRULLAHU
-# GENERATION AUTOMATIQUE DE PRODUITS
+# AGENT REVENUS AUTOMATIQUE
+# ARMEND HAJRULLAHU
+# VERSION CORRIGEE
 # ==========================================
+
 
 THEMES = [
     (
@@ -58,7 +60,7 @@ THEMES = [
 
 
 # ==========================================
-# GENERATION EXCEL
+# CREATION DU FICHIER EXCEL
 # ==========================================
 
 def creer_excel(dossier, nom, titre, etapes, jour):
@@ -89,6 +91,7 @@ def creer_excel(dossier, nom, titre, etapes, jour):
             ""
         ])
 
+    # Largeur des colonnes
     largeurs = {
         "A": 12,
         "B": 50,
@@ -99,43 +102,64 @@ def creer_excel(dossier, nom, titre, etapes, jour):
     for colonne, largeur in largeurs.items():
         feuille.column_dimensions[colonne].width = largeur
 
+    # Figer les en-tetes
     feuille.freeze_panes = "B6"
 
+    # Filtres automatiques
     derniere_ligne = 5 + len(etapes)
+    feuille.auto_filter.ref = f"A5:D{derniere_ligne}"
 
-    feuille.auto_filter.ref = (
-        f"A5:D{derniere_ligne}"
+    # ======================================
+    # MISE EN FORME EXCEL CORRIGEE
+    # ======================================
+
+    couleur = PatternFill(
+        fill_type="solid",
+        fgColor="17365D"
     )
 
-    # CORRECTION DEFINITIVE DE LA BOUCLE
-    # Chaque cellule de la ligne 5 est formatee.
+    police = Font(
+        color="FFFFFF",
+        bold=True
+    )
 
-    for cellule in feuillecellule.fill = PatternFill(
-            fill_type="solid",
-            fgColor="17365D"
-        )
+    # Couleur des en-tetes
+    feuille["A5"].fill = couleur
+    feuille["B5"].fill = couleur
+    feuille["C5"].fill = couleur
+    feuille["D5"].fill = couleur
 
-        cellule.font = Font(
-            color="FFFFFF",
-            bold=True
-        )
+    # Police des en-tetes
+    feuille["A5"].font = police
+    feuille["B5"].font = police
+    feuille["C5"].font = police
+    feuille["D5"].font = police
 
-        cellule.alignment = Alignment(
-            horizontal="center",
-            vertical="center"
-        )
+    # Alignement des en-tetes
+    alignement = Alignment(
+        horizontal="center",
+        vertical="center"
+    )
 
+    feuille["A5"].alignment = alignement
+    feuille["B5"].alignment = alignement
+    feuille["C5"].alignment = alignement
+    feuille["D5"].alignment = alignement
+
+    # Titre principal
     feuille["A1"].font = Font(
         size=16,
         bold=True,
         color="17365D"
     )
 
+    # Avertissement
     feuille["A2"].font = Font(
         bold=True,
         color="B91C1C"
     )
 
+    # Ajustement des lignes
     for ligne in feuille.iter_rows(min_row=6):
         for cellule in ligne:
             cellule.alignment = Alignment(
@@ -143,13 +167,14 @@ def creer_excel(dossier, nom, titre, etapes, jour):
                 wrap_text=True
             )
 
+    # Enregistrement
     classeur.save(fichier)
 
     return fichier
 
 
 # ==========================================
-# GENERATION PDF
+# CREATION DU FICHIER PDF
 # ==========================================
 
 def creer_pdf(dossier, nom, titre, etapes, jour):
@@ -175,7 +200,7 @@ def creer_pdf(dossier, nom, titre, etapes, jour):
         fill=1
     )
 
-    # Titre
+    # Titre principal
     pdf.setFillColorRGB(1, 1, 1)
     pdf.setFont("Helvetica-Bold", 18)
 
@@ -185,6 +210,7 @@ def creer_pdf(dossier, nom, titre, etapes, jour):
         "CHECKLIST TRANSPORT"
     )
 
+    # Sous-titre
     pdf.setFont("Helvetica", 11)
 
     pdf.drawString(
@@ -213,11 +239,15 @@ def creer_pdf(dossier, nom, titre, etapes, jour):
         "Date : " + jour
     )
 
-    # Checklist
+    # ======================================
+    # POINTS DE CONTROLE
+    # ======================================
+
     for numero, etape in enumerate(etapes, start=1):
 
         y = hauteur - 190 - (numero - 1) * 70
 
+        # Case a cocher
         pdf.rect(
             40,
             y - 7,
@@ -225,6 +255,7 @@ def creer_pdf(dossier, nom, titre, etapes, jour):
             13
         )
 
+        # Texte
         pdf.setFont("Helvetica", 11)
 
         pdf.drawString(
@@ -233,6 +264,7 @@ def creer_pdf(dossier, nom, titre, etapes, jour):
             f"{numero}. {etape}"
         )
 
+        # Ligne pour observations
         pdf.line(
             65,
             y - 30,
@@ -249,13 +281,14 @@ def creer_pdf(dossier, nom, titre, etapes, jour):
         "Modele generique : adapter aux procedures applicables."
     )
 
+    # Enregistrer le PDF
     pdf.save()
 
     return fichier
 
 
 # ==========================================
-# FICHE COMMERCIALE
+# CREATION DE LA FICHE COMMERCIALE
 # ==========================================
 
 def creer_fiche(dossier, nom, titre):
@@ -312,7 +345,7 @@ def main():
     print("Date :", jour)
     print("Produit :", titre)
 
-    # Creation Excel
+    # Generation Excel
     excel = creer_excel(
         dossier,
         nom,
@@ -323,7 +356,7 @@ def main():
 
     print("Excel cree :", excel)
 
-    # Creation PDF
+    # Generation PDF
     pdf = creer_pdf(
         dossier,
         nom,
@@ -334,7 +367,7 @@ def main():
 
     print("PDF cree :", pdf)
 
-    # Creation fiche commerciale
+    # Generation fiche commerciale
     fiche = creer_fiche(
         dossier,
         nom,
@@ -349,7 +382,7 @@ def main():
 
 
 # ==========================================
-# DEMARRAGE
+# DEMARRAGE AUTOMATIQUE
 # ==========================================
 
 if __name__ == "__main__":
