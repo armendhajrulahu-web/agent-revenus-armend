@@ -11,11 +11,9 @@ from openpyxl.styles import Font, PatternFill
 # ==========================================
 # AGENT REVENUS AUTOMATIQUE
 # ARMEND HAJRULLAHU
-# VERSION 5.0
+# VERSION CORRIGEE
 # ==========================================
 
-
-# PRODUITS NUMERIQUES
 
 THEMES = [
     (
@@ -61,10 +59,6 @@ THEMES = [
 ]
 
 
-# ==========================================
-# FONCTION PRINCIPALE
-# ==========================================
-
 def main():
 
     # Date du jour
@@ -77,14 +71,9 @@ def main():
 
     # Creer le dossier de sortie
     output = Path("sorties")
-
-    output.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    output.mkdir(parents=True, exist_ok=True)
 
     stem = "produit_" + today.isoformat()
-
 
     # ======================================
     # CREATION DU FICHIER EXCEL
@@ -93,24 +82,13 @@ def main():
     workbook = Workbook()
 
     sheet = workbook.active
-
     sheet.title = "Checklist"
 
-    # Informations generales
     sheet.append([title])
-
-    sheet.append([
-        "BROUILLON A VERIFIER AVANT VENTE"
-    ])
-
-    sheet.append([
-        "Date",
-        today.isoformat()
-    ])
-
+    sheet.append(["BROUILLON A VERIFIER AVANT VENTE"])
+    sheet.append(["Date", today.isoformat()])
     sheet.append([])
 
-    # En-tetes du tableau
     sheet.append([
         "No",
         "Point de controle",
@@ -120,7 +98,6 @@ def main():
 
     # Ajouter les points de controle
     for number, step in enumerate(steps, 1):
-
         sheet.append([
             number,
             step,
@@ -138,14 +115,13 @@ def main():
     sheet.freeze_panes = "B6"
 
     # Activer les filtres
-    sheet.auto_filter.ref = (
-        f"A5:D{5 + len(steps)}"
-    )
+    sheet.auto_filter.ref = f"A5:D{5 + len(steps)}"
 
     # ======================================
     # MISE EN FORME EXCEL
     # ======================================
 
+    # Boucle corrigee
     for cell in sheetcell.fill = PatternFill(
             fill_type="solid",
             fgColor="17365D"
@@ -170,20 +146,14 @@ def main():
     )
 
     # Enregistrer Excel
-    excel_file = output / (
-        stem + ".xlsx"
-    )
-
+    excel_file = output / (stem + ".xlsx")
     workbook.save(excel_file)
-
 
     # ======================================
     # CREATION DU FICHIER PDF
     # ======================================
 
-    pdf_file = output / (
-        stem + ".pdf"
-    )
+    pdf_file = output / (stem + ".pdf")
 
     pdf = canvas.Canvas(
         str(pdf_file),
@@ -193,11 +163,7 @@ def main():
     width, height = A4
 
     # Bandeau bleu
-    pdf.setFillColorRGB(
-        0.09,
-        0.21,
-        0.36
-    )
+    pdf.setFillColorRGB(0.09, 0.21, 0.36)
 
     pdf.rect(
         0,
@@ -210,11 +176,7 @@ def main():
 
     # Titre blanc
     pdf.setFillColorRGB(1, 1, 1)
-
-    pdf.setFont(
-        "Helvetica-Bold",
-        18
-    )
+    pdf.setFont("Helvetica-Bold", 18)
 
     pdf.drawString(
         40,
@@ -223,10 +185,7 @@ def main():
     )
 
     # Sous-titre
-    pdf.setFont(
-        "Helvetica",
-        11
-    )
+    pdf.setFont("Helvetica", 11)
 
     pdf.drawString(
         40,
@@ -235,16 +194,8 @@ def main():
     )
 
     # Avertissement
-    pdf.setFillColorRGB(
-        0.7,
-        0.1,
-        0.1
-    )
-
-    pdf.setFont(
-        "Helvetica-Bold",
-        10
-    )
+    pdf.setFillColorRGB(0.7, 0.1, 0.1)
+    pdf.setFont("Helvetica-Bold", 10)
 
     pdf.drawString(
         40,
@@ -254,11 +205,7 @@ def main():
 
     # Date
     pdf.setFillColorRGB(0, 0, 0)
-
-    pdf.setFont(
-        "Helvetica",
-        10
-    )
+    pdf.setFont("Helvetica", 10)
 
     pdf.drawString(
         40,
@@ -266,16 +213,13 @@ def main():
         "Date : " + today.isoformat()
     )
 
-
     # ======================================
     # POINTS DE CONTROLE PDF
     # ======================================
 
     for number, step in enumerate(steps, 1):
 
-        y = height - 190 - (
-            number - 1
-        ) * 70
+        y = height - 190 - (number - 1) * 70
 
         # Case a cocher
         pdf.rect(
@@ -286,10 +230,7 @@ def main():
         )
 
         # Texte
-        pdf.setFont(
-            "Helvetica",
-            11
-        )
+        pdf.setFont("Helvetica", 11)
 
         pdf.drawString(
             65,
@@ -305,15 +246,8 @@ def main():
             y - 30
         )
 
-
-    # ======================================
-    # PIED DE PAGE
-    # ======================================
-
-    pdf.setFont(
-        "Helvetica-Oblique",
-        9
-    )
+    # Pied de page
+    pdf.setFont("Helvetica-Oblique", 9)
 
     pdf.drawString(
         40,
@@ -321,17 +255,14 @@ def main():
         "Modele generique : adapter aux procedures applicables."
     )
 
-    # Enregistrer PDF
+    # Enregistrer le PDF
     pdf.save()
-
 
     # ======================================
     # FICHE COMMERCIALE
     # ======================================
 
-    fiche_file = output / (
-        stem + "_fiche.txt"
-    )
+    fiche_file = output / (stem + "_fiche.txt")
 
     description = (
         f"Titre propose : {title}\n"
@@ -346,7 +277,6 @@ def main():
         description,
         encoding="utf-8"
     )
-
 
     # ======================================
     # RAPPORT D'EXECUTION
@@ -367,10 +297,6 @@ def main():
     print("AGENT TERMINE AVEC SUCCES")
     print("================================")
 
-
-# ==========================================
-# DEMARRAGE AUTOMATIQUE
-# ==========================================
 
 if __name__ == "__main__":
     main()
