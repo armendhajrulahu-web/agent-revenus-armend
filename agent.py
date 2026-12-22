@@ -11,7 +11,7 @@ from openpyxl.styles import Font, PatternFill
 # ==========================================
 # AGENT REVENUS AUTOMATIQUE
 # Armend Hajrullahu
-# Version 3.0 - Corrigee
+# Version 3.1 - Corrigee
 # ==========================================
 
 
@@ -56,3 +56,73 @@ THEMES = [
             "Confirmer les actions"
         ]
     )
+]
+
+
+# ==========================================
+# FONCTION PRINCIPALE
+# ==========================================
+
+def main():
+
+    # Date du jour
+    day = date.today()
+
+    # Choisir automatiquement un theme
+    index = day.toordinal() % len(THEMES)
+
+    title, steps = THEMES[index]
+
+    # Creer le dossier de sortie
+    out = Path("sorties")
+
+    out.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    stem = "produit_" + day.isoformat()
+
+
+    # ======================================
+    # CREATION DU FICHIER EXCEL
+    # ======================================
+
+    wb = Workbook()
+
+    ws = wb.active
+
+    ws.title = "Checklist"
+
+    # Informations generales
+    ws.append([title])
+
+    ws.append([
+        "BROUILLON A VERIFIER AVANT VENTE"
+    ])
+
+    ws.append([
+        "Date",
+        day.isoformat()
+    ])
+
+    ws.append([])
+
+    # En-tetes du tableau
+    ws.append([
+        "No",
+        "Point de controle",
+        "Effectue (oui/non)",
+        "Observations"
+    ])
+
+    # Ajouter les controles
+    for i, step in enumerate(steps, 1):
+
+        ws.append([
+            i,
+            step,
+            "",
+            ""
+        ])
+
