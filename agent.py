@@ -11,7 +11,7 @@ from openpyxl.styles import Font, PatternFill
 # ==========================================
 # AGENT REVENUS AUTOMATIQUE
 # ARMEND HAJRULLAHU
-# VERSION CORRIGEE ET TESTEE
+# VERSION 7.0
 # ==========================================
 
 
@@ -61,21 +61,21 @@ THEMES = [
 
 def main():
 
-    # Date du jour
     today = date.today()
 
-    # Choisir automatiquement un produit
+    # Selection du produit
     index = today.toordinal() % len(THEMES)
+
     title, steps = THEMES[index]
 
-    # Creer le dossier de sortie
+    # Dossier de sortie
     output = Path("sorties")
     output.mkdir(parents=True, exist_ok=True)
 
     stem = "produit_" + today.isoformat()
 
     # ======================================
-    # GENERATION DU FICHIER EXCEL
+    # GENERATION EXCEL
     # ======================================
 
     workbook = Workbook()
@@ -83,13 +83,11 @@ def main():
     sheet = workbook.active
     sheet.title = "Checklist"
 
-    # Informations generales
     sheet.append([title])
     sheet.append(["BROUILLON A VERIFIER AVANT VENTE"])
     sheet.append(["Date", today.isoformat()])
     sheet.append([])
 
-    # En-tetes
     sheet.append([
         "No",
         "Point de controle",
@@ -97,8 +95,8 @@ def main():
         "Observations"
     ])
 
-    # Ajouter les points de controle
     for number, step in enumerate(steps, 1):
+
         sheet.append([
             number,
             step,
@@ -106,7 +104,7 @@ def main():
             ""
         ])
 
-    # Largeur des colonnes
+    # Dimensions des colonnes
     sheet.column_dimensions["A"].width = 8
     sheet.column_dimensions["B"].width = 48
     sheet.column_dimensions["C"].width = 24
@@ -115,13 +113,14 @@ def main():
     # Figer les en-tetes
     sheet.freeze_panes = "B6"
 
-    # Activer les filtres
+    # Filtres
     sheet.auto_filter.ref = f"A5:D{5 + len(steps)}"
 
     # ======================================
-    # MISE EN FORME EXCEL CORRIGEE
+    # MISE EN FORME EXCEL
     # ======================================
 
+    # CORRECTION DE LA BOUCLE
     for cell in sheetcell.fill = PatternFill(
             fill_type="solid",
             fgColor="17365D"
@@ -132,7 +131,7 @@ def main():
             bold=True
         )
 
-    # Titre principal
+    # Titre
     sheet["A1"].font = Font(
         size=16,
         bold=True,
@@ -145,12 +144,13 @@ def main():
         color="B91C1C"
     )
 
-    # Enregistrer Excel
+    # Enregistrement Excel
     excel_file = output / (stem + ".xlsx")
+
     workbook.save(excel_file)
 
     # ======================================
-    # GENERATION DU FICHIER PDF
+    # GENERATION PDF
     # ======================================
 
     pdf_file = output / (stem + ".pdf")
@@ -174,7 +174,7 @@ def main():
         fill=1
     )
 
-    # Titre blanc
+    # Titre
     pdf.setFillColorRGB(1, 1, 1)
     pdf.setFont("Helvetica-Bold", 18)
 
@@ -255,7 +255,7 @@ def main():
         "Modele generique : adapter aux procedures applicables."
     )
 
-    # Enregistrer PDF
+    # Enregistrement PDF
     pdf.save()
 
     # ======================================
@@ -279,7 +279,7 @@ def main():
     )
 
     # ======================================
-    # RAPPORT D'EXECUTION
+    # RAPPORT
     # ======================================
 
     print("================================")
@@ -297,10 +297,6 @@ def main():
     print("AGENT TERMINE AVEC SUCCES")
     print("================================")
 
-
-# ==========================================
-# DEMARRAGE
-# ==========================================
 
 if __name__ == "__main__":
     main()
