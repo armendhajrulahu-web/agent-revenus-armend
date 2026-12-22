@@ -2,6 +2,7 @@ name: Agent revenus quotidien
 
 on:
   workflow_dispatch:
+
   schedule:
     - cron: '0 8 * * *'
       timezone: 'Europe/Zurich'
@@ -11,9 +12,13 @@ permissions:
 
 jobs:
   generer:
+
+    name: Generation automatique des produits
+
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Recuperer les fichiers
         uses: actions/checkout@v4
 
@@ -22,11 +27,27 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Executer l'agent
-        run: python agent.py
+      - name: Installer les bibliotheques
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
 
-      - name: Enregistrer les resultats
+      - name: Verifier le code Python
+        run: |
+          python -m py_compile agent.py
+
+      - name: Executer l'agent
+        run: |
+          python agent.py
+
+      - name: Verifier les documents generes
+        run: |
+          ls -la sorties/
+
+      - name: Enregistrer les documents
         uses: actions/upload-artifact@v4
         with:
           name: produits-du-jour
           path: sorties/
+          if-no-files-found: error
+          retention-days: 30
