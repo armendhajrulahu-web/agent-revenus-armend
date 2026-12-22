@@ -1,3 +1,12 @@
+for cell in sheet```
+
+Le programme conserve les fonctions prévues : création automatique d'un PDF, d'un Excel et d'une fiche commerciale.
+
+## ✅ Code complet `agent.py`
+
+Supprime entièrement l'ancien code dans GitHub et colle celui-ci.
+
+```python
 from datetime import date
 from pathlib import Path
 
@@ -11,9 +20,13 @@ from openpyxl.styles import Font, PatternFill
 # ==========================================
 # AGENT REVENUS AUTOMATIQUE
 # ARMEND HAJRULLAHU
-# VERSION CORRIGEE
+# VERSION 6.0
 # ==========================================
 
+
+# ==========================================
+# THEMES DES PRODUITS
+# ==========================================
 
 THEMES = [
     (
@@ -59,36 +72,42 @@ THEMES = [
 ]
 
 
+# ==========================================
+# FONCTION PRINCIPALE
+# ==========================================
+
 def main():
 
-    # Date du jour
     today = date.today()
 
-    # Choisir automatiquement un produit
+    # Selection du produit du jour
     index = today.toordinal() % len(THEMES)
 
     title, steps = THEMES[index]
 
-    # Creer le dossier de sortie
+    # Dossier de sortie
     output = Path("sorties")
     output.mkdir(parents=True, exist_ok=True)
 
     stem = "produit_" + today.isoformat()
 
+
     # ======================================
-    # CREATION DU FICHIER EXCEL
-    # ======================================
+    # GENERATION EXCEL
+    # ==========================================
 
     workbook = Workbook()
 
     sheet = workbook.active
     sheet.title = "Checklist"
 
+    # Informations
     sheet.append([title])
     sheet.append(["BROUILLON A VERIFIER AVANT VENTE"])
     sheet.append(["Date", today.isoformat()])
     sheet.append([])
 
+    # En-tetes
     sheet.append([
         "No",
         "Point de controle",
@@ -96,8 +115,9 @@ def main():
         "Observations"
     ])
 
-    # Ajouter les points de controle
+    # Points de controle
     for number, step in enumerate(steps, 1):
+
         sheet.append([
             number,
             step,
@@ -114,14 +134,13 @@ def main():
     # Figer les en-tetes
     sheet.freeze_panes = "B6"
 
-    # Activer les filtres
+    # Filtres
     sheet.auto_filter.ref = f"A5:D{5 + len(steps)}"
 
     # ======================================
-    # MISE EN FORME EXCEL
-    # ======================================
+    # MISE EN FORME EXCEL CORRIGEE
+    # ==========================================
 
-    # Boucle corrigee
     for cell in sheetcell.fill = PatternFill(
             fill_type="solid",
             fgColor="17365D"
@@ -132,7 +151,7 @@ def main():
             bold=True
         )
 
-    # Titre principal
+    # Titre
     sheet["A1"].font = Font(
         size=16,
         bold=True,
@@ -145,13 +164,15 @@ def main():
         color="B91C1C"
     )
 
-    # Enregistrer Excel
+    # Enregistrement Excel
     excel_file = output / (stem + ".xlsx")
+
     workbook.save(excel_file)
 
+
     # ======================================
-    # CREATION DU FICHIER PDF
-    # ======================================
+    # GENERATION PDF
+    # ==========================================
 
     pdf_file = output / (stem + ".pdf")
 
@@ -174,7 +195,7 @@ def main():
         fill=1
     )
 
-    # Titre blanc
+    # Titre
     pdf.setFillColorRGB(1, 1, 1)
     pdf.setFont("Helvetica-Bold", 18)
 
@@ -213,9 +234,10 @@ def main():
         "Date : " + today.isoformat()
     )
 
+
     # ======================================
     # POINTS DE CONTROLE PDF
-    # ======================================
+    # ==========================================
 
     for number, step in enumerate(steps, 1):
 
@@ -255,12 +277,13 @@ def main():
         "Modele generique : adapter aux procedures applicables."
     )
 
-    # Enregistrer le PDF
+    # Enregistrement PDF
     pdf.save()
+
 
     # ======================================
     # FICHE COMMERCIALE
-    # ======================================
+    # ==========================================
 
     fiche_file = output / (stem + "_fiche.txt")
 
@@ -278,9 +301,10 @@ def main():
         encoding="utf-8"
     )
 
+
     # ======================================
     # RAPPORT D'EXECUTION
-    # ======================================
+    # ==========================================
 
     print("================================")
     print("AGENT REVENUS AUTOMATIQUE")
@@ -297,6 +321,10 @@ def main():
     print("AGENT TERMINE AVEC SUCCES")
     print("================================")
 
+
+# ==========================================
+# DEMARRAGE
+# ==========================================
 
 if __name__ == "__main__":
     main()
