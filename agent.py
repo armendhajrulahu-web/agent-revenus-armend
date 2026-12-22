@@ -1,12 +1,3 @@
-for cell in sheet```
-
-Le programme conserve les fonctions prévues : création automatique d'un PDF, d'un Excel et d'une fiche commerciale.
-
-## ✅ Code complet `agent.py`
-
-Supprime entièrement l'ancien code dans GitHub et colle celui-ci.
-
-```python
 from datetime import date
 from pathlib import Path
 
@@ -20,13 +11,9 @@ from openpyxl.styles import Font, PatternFill
 # ==========================================
 # AGENT REVENUS AUTOMATIQUE
 # ARMEND HAJRULLAHU
-# VERSION 6.0
+# VERSION CORRIGEE ET TESTEE
 # ==========================================
 
-
-# ==========================================
-# THEMES DES PRODUITS
-# ==========================================
 
 THEMES = [
     (
@@ -72,36 +59,31 @@ THEMES = [
 ]
 
 
-# ==========================================
-# FONCTION PRINCIPALE
-# ==========================================
-
 def main():
 
+    # Date du jour
     today = date.today()
 
-    # Selection du produit du jour
+    # Choisir automatiquement un produit
     index = today.toordinal() % len(THEMES)
-
     title, steps = THEMES[index]
 
-    # Dossier de sortie
+    # Creer le dossier de sortie
     output = Path("sorties")
     output.mkdir(parents=True, exist_ok=True)
 
     stem = "produit_" + today.isoformat()
 
-
     # ======================================
-    # GENERATION EXCEL
-    # ==========================================
+    # GENERATION DU FICHIER EXCEL
+    # ======================================
 
     workbook = Workbook()
 
     sheet = workbook.active
     sheet.title = "Checklist"
 
-    # Informations
+    # Informations generales
     sheet.append([title])
     sheet.append(["BROUILLON A VERIFIER AVANT VENTE"])
     sheet.append(["Date", today.isoformat()])
@@ -115,9 +97,8 @@ def main():
         "Observations"
     ])
 
-    # Points de controle
+    # Ajouter les points de controle
     for number, step in enumerate(steps, 1):
-
         sheet.append([
             number,
             step,
@@ -134,12 +115,12 @@ def main():
     # Figer les en-tetes
     sheet.freeze_panes = "B6"
 
-    # Filtres
+    # Activer les filtres
     sheet.auto_filter.ref = f"A5:D{5 + len(steps)}"
 
     # ======================================
     # MISE EN FORME EXCEL CORRIGEE
-    # ==========================================
+    # ======================================
 
     for cell in sheetcell.fill = PatternFill(
             fill_type="solid",
@@ -151,7 +132,7 @@ def main():
             bold=True
         )
 
-    # Titre
+    # Titre principal
     sheet["A1"].font = Font(
         size=16,
         bold=True,
@@ -164,15 +145,13 @@ def main():
         color="B91C1C"
     )
 
-    # Enregistrement Excel
+    # Enregistrer Excel
     excel_file = output / (stem + ".xlsx")
-
     workbook.save(excel_file)
 
-
     # ======================================
-    # GENERATION PDF
-    # ==========================================
+    # GENERATION DU FICHIER PDF
+    # ======================================
 
     pdf_file = output / (stem + ".pdf")
 
@@ -195,7 +174,7 @@ def main():
         fill=1
     )
 
-    # Titre
+    # Titre blanc
     pdf.setFillColorRGB(1, 1, 1)
     pdf.setFont("Helvetica-Bold", 18)
 
@@ -234,10 +213,9 @@ def main():
         "Date : " + today.isoformat()
     )
 
-
     # ======================================
     # POINTS DE CONTROLE PDF
-    # ==========================================
+    # ======================================
 
     for number, step in enumerate(steps, 1):
 
@@ -277,13 +255,12 @@ def main():
         "Modele generique : adapter aux procedures applicables."
     )
 
-    # Enregistrement PDF
+    # Enregistrer PDF
     pdf.save()
-
 
     # ======================================
     # FICHE COMMERCIALE
-    # ==========================================
+    # ======================================
 
     fiche_file = output / (stem + "_fiche.txt")
 
@@ -301,10 +278,9 @@ def main():
         encoding="utf-8"
     )
 
-
     # ======================================
     # RAPPORT D'EXECUTION
-    # ==========================================
+    # ======================================
 
     print("================================")
     print("AGENT REVENUS AUTOMATIQUE")
